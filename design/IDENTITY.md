@@ -17,6 +17,8 @@ One family: **Google Sans Flex** (variable, axes `wght`, `wdth`, `opsz`, `ROND`)
 
 `ROND 100` (fully rounded terminals) is the app's "Google Sans Rounded" look. Use it for anything that reads as brand or UI. Long body text uses `ROND 0`. The name is always written **Spotifeur**: capital S, nothing else capitalized, never split.
 
+Every text layer uses Google Sans Flex, including text added by hand in Sketch, which defaults to Helvetica when the font is missing. The font does not need to be installed: the build scripts register it in the Sketch process, and [`embed-font.py`](embed-font.py) embeds it in the `.sketch` file so it renders correctly when the file is opened.
+
 ## Colors
 
 Dark is the default. The green is a jade green, bluer than Spotify's (`#1DB954`), which is never used.
@@ -39,8 +41,23 @@ Dark is the default. The green is a jade green, bluer than Spotify's (`#1DB954`)
 Rules:
 
 - Green carries the brand. The lavender accent appears at most once per composition, in a small shape.
-- Gradients only between neighbouring green tokens (`primary-deep` → `primary-strong` → `primary` → `primary-bright`), never rainbow.
+- Gradients only between neighbouring tokens of one hue (`primary-deep` → `primary-strong` → `primary` → `primary-bright`, or the night blue `container` → `deep`), never rainbow, and never inside cards.
 - In the app, album art recolors the player (dynamic color). That is the only place other hues appear.
+
+### Background matched to the screenshot
+
+When a composition is built around one player screenshot recolored by album art, the background takes a deep, dark version of that screenshot's hue instead of the green tokens. The brand green stays for the logo and accents (version, labels, waves). The Skibidisong stories use a night blue taken from a player screenshot whose dynamic color is `#101083`:
+
+| Token | Night blue | Use |
+| --- | --- | --- |
+| `background` | `#05061C` | Artboard background |
+| `surface` | `#0D0F33` | Cards, boxes |
+| `raised` | `#1A1D4A` | Phone frame |
+| `container` → `deep` | `#14177A` → `#080A3A` | Background shapes |
+| `outline` | `#2C3170` | Card hairlines |
+| `bezel` | `#474C86` | Phone frame border |
+| `on-background` | `#ECEEFB` | Main text |
+| `on-surface-variant` | `#B7BBDD` | Secondary text |
 
 ## Depth
 
@@ -48,7 +65,8 @@ Depth comes from Material 3 Expressive elevation, not from realism:
 
 - **Stacked shapes:** two or three flat shapes overlapping, each a step lighter than the one below it.
 - **Soft shadows:** large blur, low opacity, tinted with `primary-deep` on green and black on dark backgrounds, offset downward.
-- **Light from the top-left:** a subtle linear gradient on each shape (lighter top-left, darker bottom-right) and an optional thin highlight on the top edge.
+- **Light from the top-left:** a subtle linear gradient on each background shape (lighter top-left, darker bottom-right) and an optional thin highlight on the top edge.
+- **Flat cards:** cards and other boxes that hold text have one solid `surface` fill, a 2 px `outline` hairline and a soft shadow. No gradient inside them.
 - No glass, no chrome, no bevel, no photoreal 3D, no grain, no neon glow.
 
 ## Shapes

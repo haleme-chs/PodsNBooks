@@ -1,16 +1,18 @@
 // Run inside Sketch with context.repository set; context.output optionally exports PNGs.
-// Builds design/spotifeur-skibidisong.sketch: three 1080 × 1920 stories describing Skibidisong mode (v1.7.0).
+// Builds design/spotifeur-skibidisong.sketch: three 1080 × 1920 stories (free accounts, Skibidisong mode, matching).
 (() => {
 const sketch=require('sketch/dom');
 const root=context.repository;
 if (!root) throw new Error('Pass the repository path in --context as {"repository":"/path/to/Spotifeur"}');
 Mocha.sharedRuntime().loadFrameworkWithName_inDirectory('CoreText','/System/Library/Frameworks');
 CTFontManagerRegisterFontsForURL(NSURL.fileURLWithPath(root+'/app/src/main/res/font/gflex_variable.ttf'),1,null);
+// Night blue palette: a deep version of the player screenshot's dynamic color (#101083).
+// The brand green stays for the accents.
 const C = {
-  background: '#0A100D', surface: '#141C17', raised: '#202A24',
-  jade: '#6FE3A6', strong: '#0F9D63', bright: '#B4F7D1',
-  container: '#0B4F35', deep: '#04281B', lavender: '#C9BEFF',
-  text: '#EAF6EF', secondary: '#B9CABF', outline: '#3F4E45',
+  background: '#05061C', surface: '#0D0F33', raised: '#1A1D4A',
+  container: '#14177A', deep: '#080A3A', outline: '#2C3170', bezel: '#474C86',
+  jade: '#6FE3A6', bright: '#B4F7D1',
+  text: '#ECEEFB', secondary: '#B7BBDD',
 };
 const VERSION = 'v1.7.0';
 const doc = new sketch.Document();
@@ -72,23 +74,28 @@ function board(name,x) {
   const mask=rectangle(b,'Canvas mask',0,0,1080,1920,0,C.background);
   mask.masksSiblings=true;
   mask.maskMode=sketch.Layer.MaskMode.Outline;
+  const shapes=new sketch.Group({parent:b,name:'Background / Expressive shapes'});
+  cookie(shapes,'Cookie / Top right',800,-190,460,C.container,C.deep);
+  rectangle(shapes,'Night pill',-300,1180,1600,560,280,gradient(C.container,C.deep)).transform.rotation=-24;
+  cookie(shapes,'Cookie / Bottom left',-170,1650,380,C.container,C.deep);
   return b;
 }
 function phone(parent,name,file,x,y,screenWidth) {
-  const bezel=12, h=screenWidth*1200/537;
+  const bezel=12, h=Math.round(screenWidth*2410/1080);
   const g=new sketch.Group({parent,name:'Phone / '+name,frame:R(x,y,screenWidth+24,h+24)});
   rectangle(g,'Frame',0,0,screenWidth+24,h+24,58,C.raised,{
-    borders:[{color:'#526158',thickness:2,position:'Inside'}],
+    borders:[{color:C.bezel,thickness:2,position:'Inside'}],
     shadows:[{color:'#00000066',blur:38,x:0,y:22}]});
-  rectangle(g,'Inner bezel',4,4,screenWidth+16,h+16,54,'#080B09');
+  rectangle(g,'Inner bezel',4,4,screenWidth+16,h+16,54,'#04051A');
   const clip=rectangle(g,'Screen mask',bezel,bezel,screenWidth,h,46,'#000000');
   clip.masksSiblings=true;clip.maskMode=sketch.Layer.MaskMode.Outline;
-  new sketch.Image({parent:g,name:'Screenshot / '+file+'.jpg',
-    image:root+'/docs/assets/img/screens/'+file+'.jpg',frame:R(bezel,bezel,screenWidth,h)});
+  new sketch.Image({parent:g,name:'Screenshot / '+file,
+    image:root+'/design/screens/'+file,frame:R(bezel,bezel,screenWidth,h)});
   return g;
 }
+// Cards are flat: one surface color, no gradient.
 function card(parent,name,x,y,w,h) {
-  return rectangle(parent,'Card / '+name,x,y,w,h,40,gradient(C.raised,C.surface),{
+  return rectangle(parent,'Card / '+name,x,y,w,h,40,C.surface,{
     borders:[{color:C.outline,thickness:2,position:'Inside'}],
     shadows:[{color:'#00000059',blur:40,x:0,y:18}]});
 }
@@ -114,77 +121,57 @@ function line(parent,name,x,y,height,color) {
   shape.style={fills:[],borders:[{color,thickness:3,position:'Center'}],borderOptions:{dashPattern:[10,10],lineEnd:'Round'}};
   return shape;
 }
-function story(index,name,title,description) {
-  const b=board(name,index*1240);
-  const shapes=new sketch.Group({parent:b,name:'Background / Expressive shapes'});
-  cookie(shapes,'Cookie / Top right',800,-190,460,C.container,C.deep);
-  rectangle(shapes,'Jade pill',-300,1180,1600,560,280,gradient(C.container,C.deep)).transform.rotation=-24;
-  cookie(shapes,'Cookie / Bottom left',-170,1650,380,C.container,C.deep);
+function header(b) {
   logo(b,82,128,64);
   text(b,'Brand','Spotifeur',166,131,44,C.text,750);
   text(b,'Version',VERSION,698,141,32,C.jade,600,300,'right');
-  text(b,'Title',title,82,256,96,C.text,750,916);
-  text(b,'Description',description,82,392,40,C.secondary,500,916);
-  text(b,'Repository','github.com/jean-voila/Spotifeur',82,1780,35,C.jade,600);
-  return b;
 }
 
-// 1. What the mode does.
-const what=story(0,'story-01-skibidisong','Skibidisong',
-  'On a Spotify account that stops each track after a few seconds, Spotify tracks play their YouTube Music recording.');
-text(what,'Where','Playlists · Albums · Queue · Downloads',82,580,34,C.jade,550);
-phone(what,'Player','player',82,690,420);
-card(what,'Track',566,800,432,190);
-text(what,'Track label','Track',606,836,30,C.secondary,500);
-text(what,'Track value','From Spotify',606,886,44,C.text,650,360);
-card(what,'Audio',566,1030,432,300);
-text(what,'Audio label','Audio',606,1066,30,C.secondary,500);
-text(what,'Audio value','YouTube Music\nrecording',606,1116,44,C.text,650,360);
-wave(what,'Audio',606,1262,352,40,0,9,C.jade);
+// 1. Free accounts: two sentences on the background, nothing else.
+const free=board('story-01-free-accounts',0);
+text(free,'Statement','Until now, Spotify playback didn’t work with free accounts.',82,620,88,C.text,750,916);
+text(free,'Fix','This is now fixed.',82,1060,88,C.jade,750,916);
+
+// 2. What Skibidisong does.
+const what=board('story-02-skibidisong',1240);
+header(what);
+text(what,'Introducing','Introducing',82,280,44,C.jade,600);
+text(what,'Title','Skibidisong',82,340,96,C.text,750,916);
+text(what,'Subtitle','Realtime fallback conversion Spotify/YTB Music',82,476,40,C.secondary,500,916);
+phone(what,'Player','player-sin-city.jpg',82,690,420);
+card(what,'Audio',566,946,432,300);
+text(what,'Audio label','Audio',606,982,30,C.secondary,500);
+text(what,'Audio value','YouTube Music\nrecording',606,1032,44,C.text,650,360);
+wave(what,'Audio',606,1178,352,40,0,9,C.jade);
 text(what,'Detail','Turns on when Spotify stops playback, or when the account’s plan shows it will.',
-  566,1374,30,C.secondary,500,432);
-rectangle(what,'Lavender accent',930,1560,200,52,26,C.lavender).transform.rotation=-24;
+  566,1293,30,C.secondary,500,432);
 
-// 2. How a recording is chosen.
-const how=story(1,'story-02-matching','Matched by ear',
-  'The first seconds of the Spotify track are compared with the first seconds of each YouTube Music result, at every offset.');
-card(how,'Spotify excerpt',82,620,916,230);
-text(how,'Spotify label','Spotify · first 8 s',122,654,32,C.secondary,550);
-wave(how,'Spotify',586,720,372,90,6,14,C.jade);
-card(how,'YouTube Music excerpt',82,880,916,230);
-text(how,'YouTube label','YouTube Music · first 15 s',122,914,32,C.secondary,550);
-wave(how,'YouTube Music',122,980,836,90,-4,14,C.bright);
-line(how,'Alignment / Start',586,700,410,C.text);
-line(how,'Alignment / End',958,700,410,C.text);
-const steps=[['01','The first result is checked'],['02','Then the next three'],['03','Then a search with every artist'],['04','Without a match, the first result']];
-steps.forEach((row,i)=>{
-  const y=1190+i*92;
-  text(how,'Step '+row[0],row[0],86,y,36,C.jade,650);
-  text(how,'Step text '+row[0],row[1],184,y,36,C.text,550,800);
-});
-text(how,'Measure','Test playlist of 1,649 tracks: 1,614 matched by ear.',82,1580,32,C.jade,550,916);
-rectangle(how,'Lavender accent',940,1420,200,52,26,C.lavender).transform.rotation=-24;
-
-// 3. Order, storage and the setting.
-const order=story(2,'story-03-order','Matching order',
-  'Matches are made in this order and kept on the device.');
-const items=[['01','The track you start','Checked before it plays.'],['02','The queue','Checked ahead of each track.'],
-  ['03','Tracks on screen','In the playlist you are viewing.'],['04','The rest of the playlist','In the background.']];
-items.forEach((row,i)=>{
-  const y=560+i*168;
-  text(order,'Order '+row[0],row[0],86,y,36,C.jade,650);
-  text(order,'Order title '+row[0],row[1],170,y-2,38,C.text,650,420);
-  text(order,'Order detail '+row[0],row[2],170,y+54,29,C.secondary,500,420);
-});
-phone(order,'Playback settings','playback',626,520,348);
-text(order,'Downloads','Downloads keep the YouTube Music recording.',82,1400,34,C.text,550,916);
-text(order,'Setting','Settings → Playback → Skibidisong.\nOn by default.',82,1500,34,C.jade,600,916);
-rectangle(order,'Lavender accent',940,1640,200,52,26,C.lavender).transform.rotation=-24;
+// 3. How a recording is chosen.
+const how=board('story-03-matching',2480);
+header(how);
+text(how,'Title','Matched by ear',82,539,96,C.text,750,916);
+text(how,'Description',
+  'The first seconds of the Spotify track are compared with the first seconds of each YouTube Music result, at every offset.',
+  82,675,40,C.secondary,500,916);
+card(how,'Spotify excerpt',82,966,916,230);
+text(how,'Spotify label','Spotify · first 8 s',122,1000,32,C.secondary,550);
+wave(how,'Spotify',586,1066,372,90,6,14,C.jade);
+card(how,'YouTube Music excerpt',82,1226,916,230);
+text(how,'YouTube label','YouTube Music · first 15 s',122,1260,32,C.secondary,550);
+wave(how,'YouTube Music',122,1326,836,90,-4,14,C.bright);
+line(how,'Alignment / Start',586,1046,410,C.text);
+line(how,'Alignment / End',958,1046,410,C.text);
 
 doc.selectedLayers.clear();
-doc.save(root+'/design/spotifeur-skibidisong.sketch',err=>{
+const file=root+'/design/spotifeur-skibidisong.sketch';
+doc.save(file,err=>{
   if(err)throw err;
   if (context.output) page.canvasLevelFrames.forEach(b=>sketch.export(b,{output:context.output,formats:'png',scales:'1',overwriting:true}));
-  console.log('Saved three Skibidisong stories.');
+  // Embed Google Sans Flex so the document opens with the right font on a Mac without it installed.
+  const task=NSTask.launchedTaskWithLaunchPath_arguments('/usr/bin/python3',[root+'/design/embed-font.py',file]);
+  task.waitUntilExit();
+  if (task.terminationStatus()!=0) throw new Error('design/embed-font.py failed');
+  doc.close();
+  console.log('Saved three stories.');
 });
 })();
