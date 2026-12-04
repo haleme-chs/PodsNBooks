@@ -6,7 +6,7 @@
 - `screens/`: app screenshots for the mockups (`playback.jpg` shows the Playback settings with Skibidisong on), in English, with a neutral status bar. The example track is "GLUCKSMANN LOVE" by Wailtoad and the example album is "The Dark Side of the Moon" by Pink Floyd. A playlist owner's username is blurred. `player-sin-city.jpg` is the player recolored in blue by the album art of "Sin City", with the interface in French, used by the Skibidisong stories.
 - [`embed-font.py`](embed-font.py): embeds Google Sans Flex in a `.sketch` file, so the text renders with the right font when the file is opened on a Mac without the font installed.
 - [`spotifeur-preview.sketch`](spotifeur-preview.sketch): editable README banner and two mockups.
-- [`spotifeur-instagram.sketch`](spotifeur-instagram.sketch): editable story and six carousel slides, in English.
+- [`spotifeur-instagram.sketch`](spotifeur-instagram.sketch): editable story, six carousel slides and the same six panels as stories with a link story, in English.
 - [`spotifeur-skibidisong.sketch`](spotifeur-skibidisong.sketch): three stories, in English: Spotify playback with free accounts, then Skibidisong mode (v1.7.0).
 
 The Sketch documents are source files tracked in Git. They embed their screenshot
@@ -55,6 +55,8 @@ From Sketch 2025.3 or later, replace the repository path in this command:
 | `carousel-04` | 1080 × 1350 | Appearance and settings |
 | `carousel-05` | 1080 × 1350 | Downloads, cache and quality |
 | `carousel-06` | 1080 × 1350 | Installation |
+| `story-01-overview` … `story-06-installation` | 1080 × 1920 | The six carousel panels in story format, on the `Stories` page |
+| `story-07-download` | 1080 × 1920 | Logo and name centred near the top; the lower part stays empty for a link sticker to the release |
 
 The story keeps its jade shapes and lavender accent. Carousel slides use only a
 dark green-to-black background gradient: `#082E21` at 0%, `#09130E` at 52%, and
@@ -63,12 +65,14 @@ is in English and describes the app without slogans. The original screenshot
 content, including song titles and lyrics, stays unchanged.
 
 The carousel grid uses 72–76 px text margins, 74 px titles, 31 px descriptions,
-and Google Sans Flex with `ROND 100`. Page numbers and repository links keep
-the same position on each slide. The shared identity is in [IDENTITY.md](IDENTITY.md).
+and Google Sans Flex with `ROND 100`. Slides have no page numbers; the repository
+link keeps the same position on each slide. In the stories the same content sits
+186 px lower, out of Instagram's top bar, with larger phones and the link at 1600. The shared identity is in [IDENTITY.md](IDENTITY.md).
 
 [`build-instagram.js`](build-instagram.js) rebuilds the source document from the
 repository's logo and screenshots. `--context.output` optionally exports all
-seven frames as PNGs to a folder outside the repository:
+fourteen frames as PNGs to a folder outside the repository. Then embed the font
+with `python3 design/embed-font.py design/spotifeur-instagram.sketch`:
 
 ```sh
 /Applications/Sketch.app/Contents/MacOS/sketchtool run-script \

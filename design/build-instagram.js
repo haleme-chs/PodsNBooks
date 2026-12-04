@@ -64,8 +64,8 @@ function logo(parent,x,y,size) {
   const vector=sketch.createLayerFromData(NSData.dataWithContentsOfFile(root+'/design/logo.svg'),'svg');
   vector.parent=parent;vector.name='Logo / Original vector';vector.frame=R(x,y,size,size);
 }
-function board(name,w,h,x,y) {
-  const b=new sketch.Group({parent:page,name,groupBehavior:sketch.GroupBehavior.Frame,
+function board(name,w,h,x,y,parent) {
+  const b=new sketch.Group({parent:parent || page,name,groupBehavior:sketch.GroupBehavior.Frame,
     frame:R(x,y,w,h),style:{fills:[C.background]},
     exportFormats:[{fileFormat:'png',size:'1x'},{fileFormat:'png',size:'2x'}]});
   const mask=rectangle(b,'Canvas mask',0,0,w,h,0,C.background);
@@ -74,13 +74,14 @@ function board(name,w,h,x,y) {
   return b;
 }
 function phone(parent,name,file,x,y,screenWidth) {
-  const bezel=12, h=screenWidth*1200/537;
-  const g=new sketch.Group({parent,name:'Phone / '+name,frame:R(x,y,screenWidth+24,h+24)});
-  rectangle(g,'Frame',0,0,screenWidth+24,h+24,58,C.raised,{
+  // Bezel and corners scale with the screen, from the 350-wide carousel phones.
+  const s=screenWidth/350, bezel=12*s, h=screenWidth*1200/537;
+  const g=new sketch.Group({parent,name:'Phone / '+name,frame:R(x,y,screenWidth+24*s,h+24*s)});
+  rectangle(g,'Frame',0,0,screenWidth+24*s,h+24*s,58*s,C.raised,{
     borders:[{color:'#526158',thickness:2,position:'Inside'}],
     shadows:[{color:'#00000066',blur:38,x:0,y:22}]});
-  rectangle(g,'Inner bezel',4,4,screenWidth+16,h+16,54,'#080B09');
-  const clip=rectangle(g,'Screen mask',bezel,bezel,screenWidth,h,46,'#000000');
+  rectangle(g,'Inner bezel',4*s,4*s,screenWidth+16*s,h+16*s,54*s,'#080B09');
+  const clip=rectangle(g,'Screen mask',bezel,bezel,screenWidth,h,46*s,'#000000');
   clip.masksSiblings=true;clip.maskMode=sketch.Layer.MaskMode.Outline;
   new sketch.Image({parent:g,name:'Screenshot / '+file+'.jpg',
     image:root+'/docs/assets/img/screens/'+file+'.jpg',frame:R(bezel,bezel,screenWidth,h)});
@@ -93,7 +94,6 @@ function slide(number,title,description) {
   mask.style.fills=[{fillType:'Gradient',gradient:{gradientType:'Linear',from:{x:0,y:0},to:{x:1,y:1},stops:[{position:0,color:'#082E21'},{position:0.52,color:'#09130E'},{position:1,color:'#030705'}]}}];
   logo(b,72,64,56);
   text(b,'Brand','Spotifeur',148,65,40,C.jade,750);
-  text(b,'Page',String(number).padStart(2,'0')+' / 06',834,76,26,C.secondary,500,174,'right');
   text(b,'Title',title,72,168,74,C.text,750,936);
   text(b,'Description',description,76,270,31,C.secondary,500,928);
   text(b,'Repository','github.com/jean-voila/Spotifeur',76,1288,22,C.secondary,500);
@@ -145,10 +145,62 @@ steps.forEach((row,i)=>{
  text(install,'Step detail '+row[0],row[2],186,y+56,29,C.secondary,500,800);
 });
 text(install,'Languages','Interface available in English and French.',80,1193,28,C.jade,500);
+
+// Stories: the six carousel panels in story format (1080 x 1920), the content 186 lower to
+// stay out of Instagram's top bar and the phones larger, then a last story with the name
+// centred near the top and the lower part empty for a link sticker. No numbering.
+const storyPage=new sketch.Page({parent:doc,name:'Stories'});
+const stories=[
+  {name:'overview',title:'Spotifeur',body:'Free, open-source music player for Android.',sources:true,pair:['home','player']},
+  {name:'playback',title:'Playback',body:'Queue and synced lyrics.',pair:['queue','lyrics']},
+  {name:'library',title:'Library',body:'Albums and playlists synced with Spotify.',pair:['album','playlist']},
+  {name:'appearance',title:'Appearance',body:'Themes, colors, layouts and gestures.',pair:['appearance','settings']},
+  {name:'offline',title:'Offline',body:'Downloads and audio cache.',offline:true},
+  {name:'installation',title:'Installation',body:'Android 8.0 or later · ARM64',install:true},
+];
+function storyBoard(name,x) {
+  const b=board(name,1080,1920,x,0,storyPage);
+  b.layers[0].style.fills=[{fillType:'Gradient',gradient:{gradientType:'Linear',from:{x:0,y:0},to:{x:1,y:1},stops:[{position:0,color:'#082E21'},{position:0.52,color:'#09130E'},{position:1,color:'#030705'}]}}];
+  return b;
+}
+stories.forEach((p,i)=>{
+  const b=storyBoard('story-'+String(i+1).padStart(2,'0')+'-'+p.name,i*1180), dy=186;
+  logo(b,72,64+dy,56);
+  text(b,'Brand','Spotifeur',148,65+dy,40,C.jade,750);
+  text(b,'Title',p.title,72,168+dy,74,C.text,750,936);
+  text(b,'Description',p.body,76,270+dy,31,C.secondary,500,928);
+  if (p.sources) text(b,'Sources','Spotify · YouTube Music · Local files',76,321+dy,30,C.jade,550);
+  if (p.pair) { phone(b,'Left',p.pair[0],86,620,410); phone(b,'Right',p.pair[1],572,660,410); }
+  if (p.offline) {
+    phone(b,'Home','home',86,620,410);
+    [['Downloads','Tracks, albums\nand playlists'],['Adjustable cache','From 512 MB to 32 GB'],['Audio quality','Separate settings for\nWi-Fi, mobile data\nand downloads']].forEach((row,k)=>{
+      text(b,row[0]+' title',row[0],590,700+k*250,36,C.jade,650,422);
+      text(b,row[0]+' detail',row[1],590,758+k*250,31,C.text,500,422);
+    });
+  }
+  if (p.install) {
+    logo(b,76,640,154);
+    text(b,'Availability','Available on GitHub',274,671,43,C.text,650,720);
+    steps.forEach((row,k)=>{
+      const y=920+k*190;
+      text(b,'Step '+row[0],row[0],80,y,38,C.jade,600);
+      text(b,'Step title '+row[0],row[1],184,y-4,40,C.text,600,820);
+      text(b,'Step detail '+row[0],row[2],186,y+56,29,C.secondary,500,800);
+    });
+    text(b,'Languages','Interface available in English and French.',80,1500,28,C.jade,500);
+  }
+  text(b,'Repository','github.com/jean-voila/Spotifeur',76,1600,26,C.secondary,500);
+});
+const download=storyBoard('story-07-download',stories.length*1180);
+logo(download,(1080-150)/2,300,150);
+text(download,'Name','Spotifeur',0,486,105,C.text,780,1080,'center');
+
 doc.selectedLayers.clear();
-doc.save(root+'/design/spotifeur-instagram.sketch',err=>{
- if(err)throw err;
- if (context.output) page.canvasLevelFrames.forEach(b=>sketch.export(b,{output:context.output,formats:'png',scales:'1',overwriting:true}));
- console.log('Saved the editable story and six carousel slides.');
+// Saving is asynchronous: keep the script alive until it is done.
+coscript.setShouldKeepAround(true);
+doc.save(NSURL.fileURLWithPath(root+'/design/spotifeur-instagram.sketch'),err=>{
+ if (!err && context.output) [page,storyPage].forEach(p=>p.canvasLevelFrames.forEach(b=>sketch.export(b,{output:context.output,formats:'png',scales:'1',overwriting:true})));
+ console.log(err ? 'ERROR '+err : 'Saved the story, six carousel slides and seven stories.');
+ coscript.setShouldKeepAround(false);
 });
 })();
