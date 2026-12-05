@@ -86,6 +86,8 @@ dependencies {
     implementation("androidx.media3:media3-database:1.11.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
+    // Mudita Mindful Design for E Ink
+    implementation("com.mudita:MMD:1.0.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20250517")
     androidTestImplementation("androidx.test:runner:1.7.0")
