@@ -5,23 +5,16 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import fr.spotifeur.presentation.viewmodel.ColorSchemePair
 import androidx.core.graphics.ColorUtils
+import com.mudita.mmd.ThemeMMD
 
 val LocalSpotifeurDarkTheme = staticCompositionLocalOf { false }
 val LocalShowScrollbar = staticCompositionLocalOf { true }
@@ -67,86 +60,28 @@ fun SpotifeurStatusBarStyle(
     }
 }
 
-val DarkColorScheme = darkColorScheme(
-    primary = BrandPurplePrimary,
-    secondary = BrandPink,
-    tertiary = BrandOrange,
-    background = BrandPurpleDark,
-    surface = BrandSurface,
-    onPrimary = BrandWhite,
-    onSecondary = BrandWhite,
-    onTertiary = BrandWhite,
-    onBackground = BrandWhite,
-    onSurface = BrandLightPurple, // Texto sobre superficies
-    error = Color(0xFFFF5252),
-    onError = BrandWhite
-)
-
-val LightColorScheme = lightColorScheme(
-    primary = LightPrimary,
-    onPrimary = BrandWhite,
-    primaryContainer = LightPrimaryContainer,
-    onPrimaryContainer = LightOnPrimaryContainer,
-    secondary = BrandPink,
-    onSecondary = BrandWhite,
-    secondaryContainer = BrandPink.copy(alpha = 0.15f),
-    onSecondaryContainer = BrandPink.copy(alpha = 0.85f),
-    tertiary = BrandOrange,
-    onTertiary = BrandBlack,
-    background = LightBackground,
-    onBackground = LightOnSurface,
-    surface = LightSurface,
-    onSurface = LightOnSurface,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = LightOnSurfaceVariant,
-    outline = LightOutline,
-    outlineVariant = LightOutline.copy(alpha = 0.6f),
-    surfaceTint = LightPrimary,
-    error = Color(0xFFD32F2F),
-    onError = BrandWhite
-)
-
+/**
+ * PodsNBooks theme.
+ *
+ * Forces Mudita Mindful Design (MMD) monochrome e-ink look.
+ * Dark mode is ignored for the Kompakt e-ink panel — always high-contrast black/white.
+ * ThemeMMD applies eInkColorScheme, eInkTypography, and disables ripples by default.
+ */
 @Composable
 fun SpotifeurTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    colorSchemePairOverride: ColorSchemePair? = null,
     content: @Composable () -> Unit
 ) {
-    val context = LocalContext.current
-    val finalColorScheme = when {
-        colorSchemePairOverride == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            // Tema dinámico del sistema como prioridad si no hay override
-            try {
-                if (darkTheme) {
-                    dynamicDarkColorScheme(context).vividAccents()
-                } else {
-                    dynamicLightColorScheme(context).vividAccents().deepControlsForLight()
-                }
-            } catch (e: Exception) {
-                // Fallback a los defaults si dynamic colors falla (raro, pero posible en algunos dispositivos)
-                if (darkTheme) DarkColorScheme else LightColorScheme.deepControlsForLight()
-            }
-        }
-        colorSchemePairOverride != null -> {
-            // Usar el esquema del álbum si se proporciona
-            if (darkTheme) colorSchemePairOverride.dark else colorSchemePairOverride.light
-        }
-        // Fallback final a los defaults si no hay override ni dynamic colors aplicables
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme.deepControlsForLight()
-    }
+    // Force light monochrome for e-ink regardless of system or settings.
+    val effectiveDark = false
 
     SpotifeurStatusBarStyle(
-        color = finalColorScheme.background,
-        navigationColor = finalColorScheme.background
+        color = Color.White,
+        useDarkIcons = true,
+        navigationColor = Color.White
     )
 
-    CompositionLocalProvider(LocalSpotifeurDarkTheme provides darkTheme) {
-        MaterialTheme(
-            colorScheme = finalColorScheme,
-            typography = Typography,
-            shapes = Shapes,
-            content = content
-        )
+    CompositionLocalProvider(LocalSpotifeurDarkTheme provides effectiveDark) {
+        ThemeMMD(content = content)
     }
 }
