@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -66,7 +65,7 @@ fun SpotifeurStatusBarStyle(
  *
  * Forces Mudita Mindful Design (MMD) monochrome e-ink look.
  * Dark mode is ignored for the Kompakt e-ink panel — always high-contrast black/white.
- * Ripple is disabled and typography is e-ink optimized by ThemeMMD.
+ * ThemeMMD applies eInkColorScheme, eInkTypography, and disables ripples by default.
  */
 @Composable
 fun SpotifeurTheme(
@@ -83,12 +82,6 @@ fun SpotifeurTheme(
     )
 
     CompositionLocalProvider(LocalSpotifeurDarkTheme provides effectiveDark) {
-        ThemeMMD {
-            MaterialTheme(
-                colorScheme = MaterialTheme.colorScheme, // MMD sets eInkColorScheme inside ThemeMMD
-                typography = MaterialTheme.typography,
-                content = content
-            )
-        }
+        ThemeMMD(content = content)
     }
 }
